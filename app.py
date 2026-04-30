@@ -1,6 +1,6 @@
 import streamlit as st
 import yfinance as yf
-import anthropic
+import google.generativeai as genai
 from datetime import datetime
 
 st.set_page_config(page_title="日経平均レポート", page_icon="📈", layout="centered")
@@ -70,7 +70,7 @@ st.divider()
 st.subheader("🤖 AIレポート")
 
 if st.button("レポートを生成する", use_container_width=True):
-    api_key = st.secrets.get("ANTHROPIC_API_KEY", "")
+    api_key = st.secrets.get("GEMINI_API_KEY", "")
     if not api_key:
         st.error("APIキーが設定されていません。管理者に連絡してください。")
         st.stop()
@@ -95,13 +95,10 @@ if st.button("レポートを生成する", use_container_width=True):
 
     with st.spinner("AIがレポートを生成中..."):
         try:
-            client = anthropic.Anthropic(api_key=api_key)
-            message = client.messages.create(
-                model="claude-sonnet-4-20250514",
-                max_tokens=600,
-                messages=[{"role": "user", "content": prompt}]
-            )
-            st.markdown(message.content[0].text)
+            genai.configure(api_key=api_key)
+            model = genai.GenerativeModel("gemini-2.5-flash")
+            response = model.generate_content(prompt)
+            st.markdown(response.text)
         except Exception as e:
             st.error(f"レポート生成に失敗しました: {e}")
 
